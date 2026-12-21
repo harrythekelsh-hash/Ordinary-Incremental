@@ -50,6 +50,7 @@
   });
   let state = makeDefault();
   let toastTimer;
+  const selectedDisciplines = [0, 0, 0];
   const $ = (id) => document.getElementById(id);
   const fmt = (n) => {
     if (!Number.isFinite(n)) return "∞";
@@ -288,7 +289,7 @@
     const [name,description,icon,type]=layerData[layer].disciplines[index], level=state.disciplines[layer][index];
     const unlocked=layerUnlocked(layer), key=["energy","sparks","galaxies"][layer], cost=disciplineCost(layer,index);
     const amount=state[key], labels={production:"Production",click:"Gather",discount:"Discount",prestige:"Ascension",offline:"Offline"};
-    return `<article class="discipline-card ${unlocked?"":"locked"}"><div class="discipline-icon">${icon}</div><h3>${name}</h3><p>${description}</p><div class="discipline-footer"><span>Asc. <b class="level">${level}</b> · ${labels[type]}</span>${preview?`<button class="text-button" data-open-tab="foundry">Details →</button>`:`<button class="buy-button" data-discipline="${layer},${index}" ${!unlocked||amount<cost?"disabled":""}>${unlocked?`Ascend · ${fmt(cost)}`:"Locked"}</button>`}</div></article>`;
+    return `<article class="discipline-card ${unlocked?"":"locked"}"><div class="discipline-icon">${icon}</div><h3>${name}</h3><p>${description}</p><div class="discipline-footer"><span>Level <b class="level">${level}</b> · ${labels[type]}</span>${preview?`<button class="text-button" data-open-discipline="${layer},${index}">Details →</button>`:`<button class="buy-button" data-discipline="${layer},${index}" ${!unlocked||amount<cost?"disabled":""}>${unlocked?`Upgrade · ${fmt(cost)} ${layerData[layer].currency}`:"Locked"}</button>`}</div></article>`;
   }
   function renderPrestige() {
     const currencies=["sparks","galaxies","seeds"];
@@ -297,7 +298,12 @@
       $(`layer-status-${i}`).textContent=layerUnlocked(i)?fmt(state[currency]):"LOCKED";
       $(`layer-intro-${i}`).innerHTML=`<div><h3>${layer.name} · Horizon ${layer.roman}</h3><p>${layer.intro}</p></div><div class="layer-total">${fmt(state[currency])}<br>${layer.currency} · ${state.ascensions[i]} ascensions</div>`;
       $(`prestige-banner-${i}`).innerHTML=`<div><strong>${layerUnlocked(i)?`Ascend the ${layer.name}`:`${layer.name} horizon locked`}</strong><p>${layerUnlocked(i)?`Requires ${fmt(layer.threshold)} ${layer.goal}. Your ${layer.currency} and sub-prestige levels persist; ${layer.goal} resets.`:"Reach the previous horizon and accumulate its prestige currency to unlock this layer."}</p></div><button class="primary-button" data-prestige="${i}" ${gain===0?"disabled":""}>${gain?`Ascend · +${fmt(gain)} ${layer.currency}`:`Need ${fmt(layer.threshold)} ${layer.goal}`}</button>`;
-      $(`discipline-grid-${i}`).innerHTML=layer.disciplines.map((_,j)=>disciplineCard(i,j)).join("");
+      const selected=selectedDisciplines[i];
+      $(`discipline-tabs-${i}`).innerHTML=layer.disciplines.map(([name],j)=>`<button class="sub-tab ${j===selected?"active":""}" id="discipline-tab-${i}-${j}" role="tab" aria-selected="${j===selected}" aria-controls="discipline-grid-${i}" tabindex="${j===selected?0:-1}" data-discipline-tab="${i},${j}"><span>${name}</span><b>${state.disciplines[i][j]}</b></button>`).join("");
+      const [name,description,icon,type]=layer.disciplines[selected], resourceKey=["energy","sparks","galaxies"][i], cost=disciplineCost(i,selected), amount=state[resourceKey];
+      const labels={production:"Production",click:"Gather",discount:"Discount",prestige:"Ascension",offline:"Offline"};
+      $(`discipline-grid-${i}`).setAttribute("aria-labelledby",`discipline-tab-${i}-${selected}`);
+      $(`discipline-grid-${i}`).innerHTML=`<article class="discipline-card ${layerUnlocked(i)?"":"locked"}"><div class="discipline-icon">${icon}</div><div class="sub-layer-details"><div><p class="eyebrow">${labels[type]} SPECIALIZATION</p><h3>${name}</h3></div><span class="sub-layer-level">LEVEL ${state.disciplines[i][selected]}</span></div><p>${description}</p><div class="sub-layer-footer"><span>${layerUnlocked(i)?`Available ${layer.currency}: <strong>${fmt(amount)}</strong>`:"Unlock this prestige layer to purchase upgrades."}</span><button class="primary-button" data-discipline="${i},${selected}" ${!layerUnlocked(i)||amount<cost?"disabled":""}>${layerUnlocked(i)?`Upgrade · ${fmt(cost)} ${layer.currency}`:"Locked"}</button></div></article>`;
     });
   }
   function renderAchievements() {
@@ -352,7 +358,14 @@
   document.addEventListener("click",event=>{
     const target=event.target.closest("button");if(!target)return;
     if(target.classList.contains("tab"))openTab(target.dataset.tab);
-    if(target.dataset.openTab)openTab(target.dataset.openTab);
+    if(target.dataset.openDiscipline){
+      const [layer,index]=target.dataset.openDiscipline.split(",").map(Number);
+      selectedDisciplines[layer]=index;renderPrestige();openTab(["foundry","nebula","singularity"][layer]);
+    }
+    if(target.dataset.disciplineTab){
+      const [layer,index]=target.dataset.disciplineTab.split(",").map(Number);
+      selectedDisciplines[layer]=index;renderPrestige();$(`discipline-tab-${layer}-${index}`).focus();
+    }
     if(target.id==="gather-button")gather();
     if(target.id==="buy-energy")buyUpgrade("energy");
     if(target.id==="buy-click")buyUpgrade("click");
@@ -383,6 +396,13 @@
   $("cheat-speed").addEventListener("change",event=>{state.speed=Number(event.target.value)||1;checkAchievements();render();save();});
   $("achievement-search").addEventListener("input",renderAchievements);
   $("achievement-filter").addEventListener("change",renderAchievements);
+  document.addEventListener("keydown",event=>{
+    const target=event.target.closest("[data-discipline-tab]");if(!target)return;
+    const [layer,index]=target.dataset.disciplineTab.split(",").map(Number),last=layerData[layer].disciplines.length-1;
+    const next=event.key==="ArrowRight"?(index===last?0:index+1):event.key==="ArrowLeft"?(index===0?last:index-1):event.key==="Home"?0:event.key==="End"?last:null;
+    if(next===null)return;
+    event.preventDefault();selectedDisciplines[layer]=next;renderPrestige();$(`discipline-tab-${layer}-${next}`).focus();
+  });
   document.addEventListener("keydown",event=>{if(event.code==="Space"&&!event.repeat&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){event.preventDefault();gather();}});
   load();checkAchievements();render();
   let previous=Date.now(),tickCount=0;
