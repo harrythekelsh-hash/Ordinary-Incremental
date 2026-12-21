@@ -49,7 +49,6 @@
     stats: { energySpent: 0, exports: 0, layersReset: 0, offlineSeconds: 0 }
   });
   let state = makeDefault();
-  let activeLayer = 0;
   let toastTimer;
   const $ = (id) => document.getElementById(id);
   const fmt = (n) => {
@@ -289,15 +288,17 @@
     const [name,description,icon,type]=layerData[layer].disciplines[index], level=state.disciplines[layer][index];
     const unlocked=layerUnlocked(layer), key=["energy","sparks","galaxies"][layer], cost=disciplineCost(layer,index);
     const amount=state[key], labels={production:"Production",click:"Gather",discount:"Discount",prestige:"Ascension",offline:"Offline"};
-    return `<article class="discipline-card ${unlocked?"":"locked"}"><div class="discipline-icon">${icon}</div><h3>${name}</h3><p>${description}</p><div class="discipline-footer"><span>Asc. <b class="level">${level}</b> · ${labels[type]}</span>${preview?`<button class="text-button" data-open-tab="prestige" data-layer="0">Details →</button>`:`<button class="buy-button" data-discipline="${layer},${index}" ${!unlocked||amount<cost?"disabled":""}>${unlocked?`Ascend · ${fmt(cost)}`:"Locked"}</button>`}</div></article>`;
+    return `<article class="discipline-card ${unlocked?"":"locked"}"><div class="discipline-icon">${icon}</div><h3>${name}</h3><p>${description}</p><div class="discipline-footer"><span>Asc. <b class="level">${level}</b> · ${labels[type]}</span>${preview?`<button class="text-button" data-open-tab="foundry">Details →</button>`:`<button class="buy-button" data-discipline="${layer},${index}" ${!unlocked||amount<cost?"disabled":""}>${unlocked?`Ascend · ${fmt(cost)}`:"Locked"}</button>`}</div></article>`;
   }
   function renderPrestige() {
-    $("layer-selector").innerHTML=layerData.map((layer,i)=>`<button class="layer-option ${activeLayer===i?"active":""}" data-layer-select="${i}" ${layerUnlocked(i)?"":"disabled"}><span>${layer.name} ${layer.roman}</span><small>${layerUnlocked(i)?`${fmt(state[["sparks","galaxies","seeds"][i]])} ${layer.currency}`:"Reach previous horizon to unlock"}</small></button>`).join("");
-    const layer=layerData[activeLayer], currency=["sparks","galaxies","seeds"][activeLayer], gain=prestigeGain(activeLayer);
-    $("layer-intro").innerHTML=`<div><h3>${layer.name} · Horizon ${layer.roman}</h3><p>${layer.intro}</p></div><div class="layer-total">${fmt(state[currency])}<br>${layer.currency} · ${state.ascensions[activeLayer]} ascensions</div>`;
-    const need=layer.threshold, goal=layer.goal;
-    $("prestige-banner").innerHTML=`<div><strong>Ascend the ${layer.name}</strong><p>Requires ${fmt(need)} ${goal}. Your ${layer.currency} and sub-prestige levels persist; ${goal} resets.</p></div><button class="primary-button" data-prestige="${activeLayer}" ${gain===0?"disabled":""}>${gain?`Ascend · +${fmt(gain)} ${layer.currency}`:`Need ${fmt(need)} ${goal}`}</button>`;
-    $("discipline-grid").innerHTML=layer.disciplines.map((_,i)=>disciplineCard(activeLayer,i)).join("");
+    const currencies=["sparks","galaxies","seeds"];
+    layerData.forEach((layer,i)=>{
+      const currency=currencies[i], gain=prestigeGain(i);
+      $(`layer-status-${i}`).textContent=layerUnlocked(i)?fmt(state[currency]):"LOCKED";
+      $(`layer-intro-${i}`).innerHTML=`<div><h3>${layer.name} · Horizon ${layer.roman}</h3><p>${layer.intro}</p></div><div class="layer-total">${fmt(state[currency])}<br>${layer.currency} · ${state.ascensions[i]} ascensions</div>`;
+      $(`prestige-banner-${i}`).innerHTML=`<div><strong>${layerUnlocked(i)?`Ascend the ${layer.name}`:`${layer.name} horizon locked`}</strong><p>${layerUnlocked(i)?`Requires ${fmt(layer.threshold)} ${layer.goal}. Your ${layer.currency} and sub-prestige levels persist; ${layer.goal} resets.`:"Reach the previous horizon and accumulate its prestige currency to unlock this layer."}</p></div><button class="primary-button" data-prestige="${i}" ${gain===0?"disabled":""}>${gain?`Ascend · +${fmt(gain)} ${layer.currency}`:`Need ${fmt(layer.threshold)} ${layer.goal}`}</button>`;
+      $(`discipline-grid-${i}`).innerHTML=layer.disciplines.map((_,j)=>disciplineCard(i,j)).join("");
+    });
   }
   function renderAchievements() {
     $("achievement-count").textContent=earnedAchievementCount(); $("achievement-progress").textContent=`${earnedAchievementCount()} / ${regularAchievements.length}`;
@@ -316,7 +317,8 @@
   }
   function render() {
     renderResources();renderJourney();renderPrestige();renderAchievements();renderSecrets();renderCheats();
-    document.querySelectorAll(".tab").forEach(button=>button.classList.toggle("active",button.dataset.tab===document.querySelector(".view.active")?.id.replace("view-","")));
+    const activeTab=document.querySelector(".view.active")?.id.replace("view-","");
+    document.querySelectorAll(".tab").forEach(button=>button.classList.toggle("active",button.dataset.tab===activeTab));
   }
   function openTab(name) {
     document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.tab===name));
@@ -350,14 +352,13 @@
   document.addEventListener("click",event=>{
     const target=event.target.closest("button");if(!target)return;
     if(target.classList.contains("tab"))openTab(target.dataset.tab);
-    if(target.dataset.openTab){openTab(target.dataset.openTab);if(target.dataset.layer!==undefined){activeLayer=Number(target.dataset.layer);renderPrestige();}}
+    if(target.dataset.openTab)openTab(target.dataset.openTab);
     if(target.id==="gather-button")gather();
     if(target.id==="buy-energy")buyUpgrade("energy");
     if(target.id==="buy-click")buyUpgrade("click");
     if(target.id==="quick-prestige")doPrestige(0);
     if(target.dataset.prestige!==undefined)doPrestige(Number(target.dataset.prestige));
     if(target.dataset.discipline){const [l,i]=target.dataset.discipline.split(",").map(Number);buyDiscipline(l,i);}
-    if(target.dataset.layerSelect!==undefined){activeLayer=Number(target.dataset.layerSelect);renderPrestige();}
     if(target.id==="save-button"){save();showToast("Universe saved.");}
     if(target.id==="export-button"){
       try{const blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="starfall-save.json";a.click();URL.revokeObjectURL(url);state.stats.exports++;secret("export");save();showToast("Save exported.");}
