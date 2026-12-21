@@ -32,7 +32,9 @@
 
         <nav class="tabs" aria-label="Game sections">
           <button class="tab active" data-tab="journey">✧ <span>Journey</span></button>
-          <button class="tab" data-tab="prestige">◈ <span>Prestige</span></button>
+          <button class="tab prestige-tab" data-tab="foundry" aria-controls="view-foundry">♨ <span>Foundry I</span><b id="layer-status-0"></b></button>
+          <button class="tab prestige-tab" data-tab="nebula" aria-controls="view-nebula">☼ <span>Nebula II</span><b id="layer-status-1"></b></button>
+          <button class="tab prestige-tab" data-tab="singularity" aria-controls="view-singularity">∞ <span>Singularity III</span><b id="layer-status-2"></b></button>
           <button class="tab" data-tab="achievements">✷ <span>Achievements</span><b id="achievement-count">0</b></button>
           <button class="tab" data-tab="secrets">⌁ <span>Secrets</span><b id="secret-count">0</b></button>
           <button class="tab" data-tab="cheats">⚙ <span>Cheat console</span></button>
@@ -46,7 +48,7 @@
           <div class="journey-grid">
             <article class="card core-card">
               <div class="card-topline"><span class="pill">CORE ENGINE</span><span class="live-dot"></span></div>
-              <div class="core-orb" aria-hidden="true"><span>✦</span></div>
+              <div class="core-orb" aria-hidden="true"><span>✦</span><i class="orbit orbit-one"></i><i class="orbit orbit-two"></i></div>
               <p class="eyebrow centered">STORED ENERGY</p>
               <div class="big-number" id="energy-display">0</div>
               <p class="muted centered"><span id="energy-rate">+1</span> energy / second</p>
@@ -74,20 +76,39 @@
           </div>
           <div class="section-heading sub-heading">
             <div><p class="eyebrow">FIVE UNIQUE SUB-PRESTIGES</p><h2>Foundry disciplines</h2></div>
-            <button class="text-button" data-open-tab="prestige">See all prestige layers <span>→</span></button>
+            <button class="text-button" data-open-tab="foundry">See Foundry disciplines <span>→</span></button>
           </div>
           <div class="discipline-grid" id="discipline-preview"></div>
         </section>
 
-        <section class="view" id="view-prestige">
+        <section class="view prestige-view" id="view-foundry" data-layer-theme="foundry">
           <div class="section-heading">
-            <div><p class="eyebrow">THREE HORIZONS · FIFTEEN SUB-PRESTIGES</p><h2>The prestige atlas</h2></div>
-            <p class="section-note">A reset is not an ending. It is a new rule for the universe.</p>
+            <div><p class="eyebrow">HORIZON I · THE FIRST LIGHT</p><h2>Foundry <span class="roman">I</span></h2></div>
+            <p class="section-note">Forge lasting Sparks from raw energy. Your disciplines survive every ascension.</p>
           </div>
-          <div class="layer-selector" id="layer-selector"></div>
-          <div class="layer-intro" id="layer-intro"></div>
-          <div class="prestige-banner" id="prestige-banner"></div>
-          <div class="discipline-grid full-grid" id="discipline-grid"></div>
+          <div class="layer-intro" id="layer-intro-0"></div>
+          <div class="prestige-banner" id="prestige-banner-0"></div>
+          <div class="discipline-grid full-grid" id="discipline-grid-0"></div>
+        </section>
+
+        <section class="view prestige-view" id="view-nebula" data-layer-theme="nebula">
+          <div class="section-heading">
+            <div><p class="eyebrow">HORIZON II · STARFIELDS AWAKEN</p><h2>Nebula <span class="roman">II</span></h2></div>
+            <p class="section-note">Gather constellations from spent Sparks and bend production, upgrades, and time.</p>
+          </div>
+          <div class="layer-intro" id="layer-intro-1"></div>
+          <div class="prestige-banner" id="prestige-banner-1"></div>
+          <div class="discipline-grid full-grid" id="discipline-grid-1"></div>
+        </section>
+
+        <section class="view prestige-view" id="view-singularity" data-layer-theme="singularity">
+          <div class="section-heading">
+            <div><p class="eyebrow">HORIZON III · BEYOND TIME</p><h2>Singularity <span class="roman">III</span></h2></div>
+            <p class="section-note">Plant cosmic seeds beyond forever. Mastery of every previous horizon leads here.</p>
+          </div>
+          <div class="layer-intro" id="layer-intro-2"></div>
+          <div class="prestige-banner" id="prestige-banner-2"></div>
+          <div class="discipline-grid full-grid" id="discipline-grid-2"></div>
         </section>
 
         <section class="view" id="view-achievements">
