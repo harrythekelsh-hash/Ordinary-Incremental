@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#090d18">
+    <title>Starfall — an incremental odyssey</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231a2440'/%3E%3Ctext x='32' y='46' text-anchor='middle' font-size='46' fill='%23a6b8ff'%3E%E2%9C%A6%3C/text%3E%3C/svg%3E">
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="#" aria-label="Starfall home"><span class="brand-mark">✦</span><span>STARFALL<small>AN INCREMENTAL ODYSSEY</small></span></a>
+        <div class="top-actions">
+          <span class="save-status" id="save-status">Autosave on</span>
+          <button class="quiet-button" id="save-button">Save</button>
+          <button class="quiet-button" id="export-button">Export</button>
+          <button class="quiet-button" id="import-button">Import</button>
+        </div>
+      </header>
+
+      <main>
+        <section class="hero">
+          <div class="hero-copy">
+            <p class="eyebrow"><span class="live-dot"></span> YOUR UNIVERSE IS AWAKE</p>
+            <h1>Every star begins<br>with <span>a spark.</span></h1>
+            <p class="hero-description">Gather energy. Shape the cosmos. Reach beyond the edge of forever.</p>
+          </div>
+          <div class="resource-rack" id="resource-rack"></div>
+        </section>
+
+        <nav class="tabs" aria-label="Game sections">
+          <button class="tab active" data-tab="journey">✧ <span>Journey</span></button>
+          <button class="tab" data-tab="prestige">◈ <span>Prestige</span></button>
+          <button class="tab" data-tab="achievements">✷ <span>Achievements</span><b id="achievement-count">0</b></button>
+          <button class="tab" data-tab="secrets">⌁ <span>Secrets</span><b id="secret-count">0</b></button>
+          <button class="tab" data-tab="cheats">⚙ <span>Cheat console</span></button>
+        </nav>
+
+        <section class="view active" id="view-journey">
+          <div class="section-heading">
+            <div><p class="eyebrow">THE FIRST FLAME</p><h2>Foundry <span class="roman">I</span></h2></div>
+            <p class="section-note">Build your first engine. Your discoveries remain yours, even after a reset.</p>
+          </div>
+          <div class="journey-grid">
+            <article class="card core-card">
+              <div class="card-topline"><span class="pill">CORE ENGINE</span><span class="live-dot"></span></div>
+              <div class="core-orb" aria-hidden="true"><span>✦</span></div>
+              <p class="eyebrow centered">STORED ENERGY</p>
+              <div class="big-number" id="energy-display">0</div>
+              <p class="muted centered"><span id="energy-rate">+1</span> energy / second</p>
+              <button class="primary-button gather-button" id="gather-button">Gather energy <kbd>SPACE</kbd></button>
+              <div class="card-divider"></div>
+              <div class="upgrade-row">
+                <div><strong>Pulse amplifier</strong><small>Increase automatic energy production by 50%.</small></div>
+                <button class="buy-button" id="buy-energy">Upgrade <span id="energy-cost">10</span></button>
+              </div>
+              <div class="upgrade-row">
+                <div><strong>Focused click</strong><small>Gather 1 more energy with every touch.</small></div>
+                <button class="buy-button" id="buy-click">Upgrade <span id="click-cost">25</span></button>
+              </div>
+            </article>
+            <article class="card progress-card">
+              <div class="card-topline"><span class="pill dim-pill">YOUR ODYSSEY</span><span class="muted" id="run-time">0 seconds</span></div>
+              <h3>A universe in the making</h3>
+              <p class="muted">Each new horizon opens a different way to bend the rules of your cosmos.</p>
+              <div class="milestone-list" id="milestone-list"></div>
+              <div class="card-divider"></div>
+              <div class="inline-stat"><span>Lifetime energy</span><strong id="lifetime-energy">0</strong></div>
+              <div class="inline-stat"><span>Foundry ascensions</span><strong id="foundry-ascensions">0</strong></div>
+              <button class="secondary-button wide" id="quick-prestige" hidden>Ascend the Foundry</button>
+            </article>
+          </div>
+          <div class="section-heading sub-heading">
+            <div><p class="eyebrow">FIVE UNIQUE SUB-PRESTIGES</p><h2>Foundry disciplines</h2></div>
+            <button class="text-button" data-open-tab="prestige">See all prestige layers <span>→</span></button>
+          </div>
+          <div class="discipline-grid" id="discipline-preview"></div>
+        </section>
+
+        <section class="view" id="view-prestige">
+          <div class="section-heading">
+            <div><p class="eyebrow">THREE HORIZONS · FIFTEEN SUB-PRESTIGES</p><h2>The prestige atlas</h2></div>
+            <p class="section-note">A reset is not an ending. It is a new rule for the universe.</p>
+          </div>
+          <div class="layer-selector" id="layer-selector"></div>
+          <div class="layer-intro" id="layer-intro"></div>
+          <div class="prestige-banner" id="prestige-banner"></div>
+          <div class="discipline-grid full-grid" id="discipline-grid"></div>
+        </section>
+
+        <section class="view" id="view-achievements">
+          <div class="section-heading">
+            <div><p class="eyebrow">THE UNIVERSE REMEMBERS</p><h2>Achievements</h2></div>
+            <div class="achievement-progress"><strong id="achievement-progress">0 / 300</strong><span>discovered</span></div>
+          </div>
+          <div class="filter-row">
+            <input id="achievement-search" type="search" placeholder="Search achievements…" aria-label="Search achievements">
+            <select id="achievement-filter" aria-label="Filter achievements"><option value="all">All achievements</option><option value="earned">Discovered</option><option value="locked">Undiscovered</option></select>
+          </div>
+          <div class="achievement-grid" id="achievement-grid"></div>
+        </section>
+
+        <section class="view" id="view-secrets">
+          <div class="section-heading">
+            <div><p class="eyebrow">NOT EVERYTHING IS MEANT TO BE FOUND</p><h2>Hidden constellations</h2></div>
+            <div class="achievement-progress"><strong id="secret-progress">0 / 24</strong><span>uncovered</span></div>
+          </div>
+          <div class="secret-intro card"><span class="secret-glyph">⌁</span><div><h3>Some stars only answer in whispers.</h3><p class="muted">Explore, experiment, and pay attention. Every hidden discovery grants a permanent cosmic reward.</p></div></div>
+          <div class="achievement-grid" id="secret-grid"></div>
+        </section>
+
+        <section class="view" id="view-cheats">
+          <div class="section-heading">
+            <div><p class="eyebrow">FOR TESTING · FOR FUN · YOUR SAVE, YOUR RULES</p><h2>Cheat console</h2></div>
+            <button class="danger-button" id="reset-save">Reset universe</button>
+          </div>
+          <div class="cheat-banner"><span>⚠</span><p>Cheats are local to this save. Using them marks your universe as <strong>augmented</strong>; achievements and secrets still work.</p><label class="switch"><input id="cheats-enabled" type="checkbox"><span></span></label></div>
+          <div class="cheat-grid">
+            <article class="card cheat-card"><span class="pill">RESOURCES</span><h3>Rewrite your reserves</h3><label>Energy<input type="number" min="0" id="cheat-energy"></label><label>Sparks<input type="number" min="0" id="cheat-stardust"></label><label>Galaxies<input type="number" min="0" id="cheat-galaxies"></label><label>Cosmic seeds<input type="number" min="0" id="cheat-seeds"></label><button class="primary-button wide" data-cheat="resources">Apply resources</button></article>
+            <article class="card cheat-card"><span class="pill">PROGRESSION</span><h3>Open the horizons</h3><label>Unlock layer<select id="cheat-layer"><option value="0">Foundry only</option><option value="1">Unlock the Nebula</option><option value="2">Unlock the Singularity</option></select></label><label>Grant prestige currency<input type="number" min="0" id="cheat-grant" value="1000"></label><div class="cheat-actions"><button class="secondary-button" data-cheat="unlock">Unlock selected</button><button class="secondary-button" data-cheat="prestige">Grant currencies</button></div><button class="secondary-button wide" data-cheat="all-disciplines">Max all disciplines</button></article>
+            <article class="card cheat-card"><span class="pill">SIMULATION</span><h3>Set the pace</h3><label>Game speed <select id="cheat-speed"><option value="1">Normal</option><option value="2">2× fast</option><option value="5">5× fast</option><option value="10">10× fast</option></select></label><div class="cheat-actions"><button class="secondary-button" data-cheat="achievements">Unlock achievements</button><button class="secondary-button" data-cheat="secrets">Reveal secrets</button></div><button class="secondary-button wide" data-cheat="offline">Grant one day offline</button><button class="secondary-button wide" data-cheat="autos">Max production upgrades</button></article>
+          </div>
+          <p class="cheat-footnote">All changes autosave to this browser. Export a backup before experimenting.</p>
+        </section>
+      </main>
+      <footer><span>STARFALL <span class="muted">· A LITTLE GAME ABOUT GOING ON</span></span><span>Made of stardust, saved in your browser.</span></footer>
+    </div>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <input type="file" id="import-file" accept="application/json,.json" hidden>
+    <script src="game.js"></script>
+  </body>
+</html>
